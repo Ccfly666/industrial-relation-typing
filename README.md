@@ -37,6 +37,7 @@ AB has 71 active coordinates, ABR 83, and Full 146. The common MLP input always 
 | `configs/` | Method, 80/160-epoch and expanded comparison recipes |
 | `manifests/` | Source hashes, retained splits and replay specifications |
 | `results/` | Aggregate scores, ablations, intervals and costs |
+| `reproduction/` | V10 aggregate and industrial-case verification |
 | `tests/` | Synthetic component and orchestration tests |
 | `docs/REPRODUCIBILITY.md` | Commands, schemas and tested reproduction scope |
 
@@ -68,13 +69,14 @@ Check the installed build with `python -c "import torch; print(torch.__version__
 ## Reproduction instructions
 
 ```sh
+python reproduction/verify_v10.py
 python scripts/method.py smoke
 python -m unittest discover -s tests -v
 python scripts/generate_tables.py --input results/main_seed_summary.csv --out work/tables
 python scripts/build_scope_suite.py --help
 ```
 
-The smoke check uses synthetic inputs. Table generation reads the included aggregates and does not train a model.
+The V10 verifier checks the published aggregate tables and 114 comparison records. The method smoke check uses synthetic inputs. See the [V10 verification guide](reproduction/README.md) for the industrial-case check and retained prediction replay.
 
 ## Data and asset preparation
 
@@ -126,7 +128,7 @@ Operational pooled OOF Macro-F1 (%), averaged over three seeds. Each epoch ceili
 | G | 80 | 62.19 | 73.99 | 76.68 |
 | G | 160 | 68.94 | 74.26 | 76.62 |
 
-Suite outputs are organized by task, outer fold and arm, with a selection record and seed-specific predictions, weights and learning curves. The [results index](results/README.md) maps them to V10 tables and to Online Resource 2. The repository carries the original aggregate tables and replay manifests. Online Resource 2 carries the complete V10 comparison index and the S24 and expanded-160 scores. For retained prediction archives, use the [data access guide](DATA_ACCESS.md).
+Suite outputs are organized by task, outer fold and arm, with a selection record and seed-specific predictions, weights and learning curves. The [results index](results/README.md) maps them to V10 tables and to Online Resource 2. The [V10 result files](results/v10/index.csv) include the 114-comparison index, the S24 and expanded-160 scores, and the selected configurations. The [data access guide](DATA_ACCESS.md) lists inputs for prediction replay and the industrial cases.
 
 ## Citation
 

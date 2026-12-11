@@ -29,7 +29,9 @@ Download model files from these author sources. [model_sources.csv](manifests/mo
 | Name-vector cache | No | Retained research input; source terms apply | Exact retained-vector comparison |
 | Fit-specific A64 projectors | No | Retained research input; scope identity must match | Exact retained-projection comparison |
 | Individual predictions and dependency NPZs | No | Hash manifest and retained-input access | Score/interval replay |
-| Aggregate result tables and measured reproduction differences | Yes | `results/`, `verification/reproduction_measurements.json` | Inspect reported evidence without training |
+| V10 aggregate tables and comparison index | Yes | [Public result index](results/v10/index.csv) | Inspect and check 114 comparisons |
+| Industrial case records | Online Resource 2 | `cases/case_records.json` in the extracted attachment | Verify the two G cases with authorized retained inputs |
+| Measured reproduction differences | Yes | [Reproduction measurements](verification/reproduction_measurements.json) | Inspect previous reproduction checks |
 
 Request availability of retained inputs through a [repository issue](https://github.com/Ccfly666/industrial-relation-typing/issues), identifying the task, scope and manifest entries needed. Source licenses govern what can be shared; do not attach restricted source data to a public issue.
 
@@ -37,7 +39,7 @@ Request availability of retained inputs through a [repository issue](https://git
 
 The split CSVs contain reference-cell indices, row identifiers, dependency-group hashes and fold assignments. Join them against the matching RDF snapshot to obtain names and labels. Historical role/Guard and cross-source screening decisions are retained metadata.
 
-For expanded-160 replay, use [the prediction hashes](manifests/expanded160_prediction_hashes.csv) and [the dependency hashes](manifests/expanded160_dependency_hashes.csv). Online Resource 2 records the S24 hashes under `v92/s24/`.
+For expanded-160 replay, use [the prediction hashes](manifests/expanded160_prediction_hashes.csv) and [the dependency hashes](manifests/expanded160_dependency_hashes.csv). Online Resource 2 records the S24 hashes under `v92/s24/`. See the [case verification guide](reproduction/README.md#two-industrial-cases) for the fold-1 predictions and fitted evidence cache used by the two G cases.
 
 Name vectors, fit-specific projectors, individual prediction files and statistical dependency arrays are additional inputs for exact retained-asset replay. Their schemas and hash conventions are in [REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md). Where rights permit, availability can be discussed through the repository issue tracker; retained input access is subject to the source terms. Newly rebuilt features can be evaluated with their own provenance and numerical environment.
 

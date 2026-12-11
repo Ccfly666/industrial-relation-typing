@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-11 — V10 result verification
+
+- Added the V10 aggregate result files, comparison index and verification commands.
+- Documented access to the retained inputs for the two industrial cases.
+
 ## V10 reproduction update
 
 - Added the retained T6, S24 and matched-event comparison entry points alongside the original MLP suite.

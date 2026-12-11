@@ -2,16 +2,16 @@
 
 ## V10 results
 
-The paper's Online Resource 2 (`ESM_2.zip`) contains the V10 result files below. Its `index.csv` records stable table labels, versions and units. Run `python v93/verify_package.py` from the extracted archive to check file identities and the supplied aggregates.
+The files linked here are byte-identical copies of the corresponding Online Resource 2 result tables. The [file index](v10/index.csv) describes their versions and units. Run [the V10 verifier](../reproduction/README.md#public-aggregate-verification) to check the local copy.
 
-| V10 table or section | Result files, relative to Online Resource 2 |
+| V10 table or section | Result files |
 | --- | --- |
-| Table 4, main 160-epoch MLP stages | `main_summary.csv`, `controlled_budget_intervals.csv` |
-| Table 5, statistical summaries | `expanded160/summary.csv`, `expanded160/intervals.csv`, `v92/s24/summary.csv` and `v92/s24/intervals.csv` |
-| Table 6, class-wise F1 | `per_class_metrics.csv` |
-| Tables 7–8, cross-model results | `original_table_cells.csv` and the corresponding configurations indexed by stable table key |
-| Section 4.6, paired cases and neighborhood groups | `cases/README.md`, `v92/neighborhood_summary.csv` |
-| Supplement E.3, full comparison index | `All_114_Comparisons.csv`, 114 comparisons across 11 families |
+| Table 4, main 160-epoch MLP stages | [Main results](v10/main_summary.csv), [controlled budget intervals](v10/controlled_budget_intervals.csv), [selected configurations](v10/selected_training_configurations.csv) |
+| Table 5, statistical summaries | [Expanded results](v10/expanded160/summary.csv), [expanded intervals](v10/expanded160/intervals.csv), [S24 results](v10/v92/s24/summary.csv), [S24 intervals](v10/v92/s24/intervals.csv) |
+| Table 6, class-wise F1 | [Class metrics](v10/per_class_metrics.csv), [Q24 and QS48 class summary](v10/v92/class_summary.csv) |
+| Tables 7–8, cross-model results | [Original table cells](v10/original_table_cells.csv), [configuration descriptions](v10/extended_model_configurations.csv) |
+| Section 4.6, paired cases and neighborhood groups | [Neighborhood group summary](v10/v92/neighborhood_summary.csv), [industrial case verification](../reproduction/README.md#two-industrial-cases) |
+| Supplement E.3, full comparison index | [114 comparisons across 11 families](v10/All_114_Comparisons.csv) |
 
 ## Historical repository tables
 
