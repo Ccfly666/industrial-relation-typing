@@ -1,6 +1,21 @@
 # Results and manuscript locations
 
-This index follows the refined V5 manuscript. Printed table numbers can change; existing `table_id` values in `paper_tables.csv` are stable research keys.
+## V10 results
+
+The paper's Online Resource 2 (`ESM_2.zip`) contains the V10 result files below. Its `index.csv` records stable table labels, versions and units. Run `python v93/verify_package.py` from the extracted archive to check file identities and the supplied aggregates.
+
+| V10 table or section | Result files, relative to Online Resource 2 |
+| --- | --- |
+| Table 4, main 160-epoch MLP stages | `main_summary.csv`, `controlled_budget_intervals.csv` |
+| Table 5, statistical summaries | `expanded160/summary.csv`, `expanded160/intervals.csv`, `v92/s24/summary.csv` and `v92/s24/intervals.csv` |
+| Table 6, class-wise F1 | `per_class_metrics.csv` |
+| Tables 7–8, cross-model results | `original_table_cells.csv` and the corresponding configurations indexed by stable table key |
+| Section 4.6, paired cases and neighborhood groups | `cases/README.md`, `v92/neighborhood_summary.csv` |
+| Supplement E.3, full comparison index | `All_114_Comparisons.csv`, 114 comparisons across 11 families |
+
+## Historical repository tables
+
+The following V5 table numbers identify the original repository tables. Existing `table_id` values in `paper_tables.csv` are stable research keys.
 
 | V5 table | Stable key | Files | Experimental scope |
 | --- | --- | --- | --- |

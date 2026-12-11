@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Please cite the accompanying research; bibliographic details are provisional."
+message: "Please cite this software and record the commit used."
 title: "Industrial relation typing: reproducible research code"
 type: software
 authors:

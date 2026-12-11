@@ -4,6 +4,6 @@ The implementation combines supervised low-rank text projection, catalogue/name 
 
 The acquisition and RDF parsing tools were reconstructed for the released snapshots. Row roles, dependency groups and splits are retained research metadata; E uses the corrected proof-group split. Their schemas and source checksums are supplied in `manifests/`.
 
-The main common-MLP family uses an 80-epoch ceiling; a separate 160-epoch family examines training-budget sensitivity. The same 146-coordinate layout and fit-scoped inputs are retained. Table cells, family definitions and per-seed aggregates are available in `results/`.
+V10 uses the 160-epoch common-MLP ceiling for its main results and retains the 80-epoch results for the historical budget comparison. Both use the same 146-coordinate layout and fit-scoped inputs. [The results index](results/README.md) identifies the aggregate files in this repository and in Online Resource 2. The V10 comparison tools follow the fixed implementation snapshot `9ff03737d387eea722144867f15f53b6978cb51c` and its portable S24 patch distributed in that resource.
 
 [REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) documents the tested environment, the E-fold reproduction and numerical conditions. [CHANGELOG.md](CHANGELOG.md) records software revisions; [release_file_manifest.csv](manifests/release_file_manifest.csv) identifies the current public files. Current Python file hashes are listed in [code_hashes.csv](manifests/code_hashes.csv).

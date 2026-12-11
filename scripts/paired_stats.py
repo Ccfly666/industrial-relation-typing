@@ -89,3 +89,21 @@ def interval(d, v, alpha=0.05):
         "halfwidth": h,
         "cross_zero": bool(d - h <= 0 <= d + h),
     }
+
+def structure(g, psi):
+    counts = np.bincount(g)
+    counts = counts[counts > 0]
+    n = counts.sum()
+    sums = groupsums(psi, g)
+    sq = sums * sums
+    den = sq.sum()
+    return {
+        "groups": len(counts),
+        "size_quantiles": np.quantile(counts, [0, .25, .5, .75, .9, .95, .99, 1]),
+        "max_share": float(counts.max() / n),
+        "size_inverse_hhi": float(n * n / (counts.astype(float) @ counts)),
+        "sum_square_total": float(den),
+        "max_squared_contribution_share": float(sq.max() / den) if den else None,
+        "top10_squared_contribution_share": float(np.sort(sq)[-10:].sum() / den) if den else None,
+        "squared_contribution_inverse_hhi": float(den * den / (sq @ sq)) if den else None,
+    }

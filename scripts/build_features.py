@@ -8,7 +8,9 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.exceptions import ConvergenceWarning
 from method import fit_a64, text_matrices, q63
 from r1 import relation_features
-from q63_kernel import summarize
+from q63_kernel import (
+    fit_scaler, kernel_totals, select_top_events, summarize, summarize_top_events,
+)
 from threadpoolctl import threadpool_limits
 
 
@@ -17,7 +19,7 @@ def load(p):
         return dict(z)
 
 
-def build(pool, fit, ev, y, vectors, projector=None, device="cpu"):
+def build(pool, fit, ev, y, vectors, projector=None, device="cpu", include_t6=False, include_top32=False):
     """Build one scope from explicit fit labels and ordered endpoint vectors.
 
     Return standardized 146-column fit/evaluation arrays, their row identities,
@@ -56,7 +58,6 @@ def build(pool, fit, ev, y, vectors, projector=None, device="cpu"):
         .astype(np.float32)
     )
     emb = [vectors["source_embeddings"], vectors["target_embeddings"]]
-    extra = []
     own = [pool["u"], pool["v"]]
     edges = [
         {int(u): np.flatnonzero(own[s][fit] == u) for u in np.unique(own[s][fit])}
@@ -69,6 +70,11 @@ def build(pool, fit, ev, y, vectors, projector=None, device="cpu"):
     es = []
     hs = []
     N = len(pos)
+    totals = np.zeros((N, 6)) if include_t6 else None
+    if include_top32:
+        tokens = np.zeros((N, 2, 32, 6), np.float32)
+        token_mask = np.zeros((N, 2, 32), bool)
+        selected_rows = np.full((N, 2, 32), -1, np.int64)
     qb = np.r_[blocks, np.full(len(ev), -1)]
     for side in [0, 1]:
         Q = np.zeros((N, 3, 4))
@@ -92,6 +98,20 @@ def build(pool, fit, ev, y, vectors, projector=None, device="cpu"):
                 S[ix] = s
                 E[ix] = ess
                 H[ix] = h
+                if include_t6:
+                    totals[ix, side * 3 : (side + 1) * 3] = kernel_totals(sim, allow)
+                if include_top32:
+                    # Q63 and both learned readouts share this selected event tensor.
+                    shape = (len(ix), 32)
+                    local = np.zeros((*shape, 6), np.float32)
+                    valid = np.zeros(shape, bool)
+                    fact_rows = np.full(shape, -1, np.int64)
+                    select_top_events(
+                        local, valid, fact_rows, sim, allow, y[ee],
+                        pool["rows"][fit[ee]], side,
+                    )
+                    tokens[ix, side], token_mask[ix, side] = local, valid
+                    selected_rows[ix, side] = fact_rows
         qs.append(Q)
         ss.append(S)
         es.append(E)
@@ -139,7 +159,7 @@ def build(pool, fit, ev, y, vectors, projector=None, device="cpu"):
         raise ValueError(
             "Common LR fallback did not converge within declared numerical budget"
         )
-    return dict(
+    result = dict(
         x_fit=full[:n],
         x_eval=full[n:],
         y_fit=y,
@@ -154,6 +174,21 @@ def build(pool, fit, ev, y, vectors, projector=None, device="cpu"):
         fallback_coef=model.coef_,
         fallback_intercept=model.intercept_,
     )
+    if include_t6:
+        mean, scale = fit_scaler(totals, n)
+        standardized = ((totals - mean) / scale).astype(np.float32)
+        result.update(raw_T6=totals, T6_mean=mean, T6_scale=scale,
+                      T6_fit=standardized[:n], T6_eval=standardized[n:],
+                      T6_definition=np.array("raw_kernel_mass_v1"))
+    if include_top32:
+        if not np.array_equal(token_mask.sum(2), np.minimum(degree, 32)):
+            raise ValueError("Top32 selection does not match admissible event counts")
+        top = summarize_top_events(tokens, token_mask, degree)
+        mean, scale = fit_scaler(top, n)
+        result.update(top32_Q63=((top - mean) / scale).astype(np.float32),
+                      top32_tokens=tokens, top32_mask=token_mask,
+                      top32_fact_rows=selected_rows)
+    return result
 
 
 def main():
@@ -166,6 +201,8 @@ def main():
     p.add_argument("--outer", required=True, type=int)
     p.add_argument("--inner", type=int)
     p.add_argument("--device", default="cpu")
+    p.add_argument("--include-t6", action="store_true", help="Save fit-scaled total kernel weights.")
+    p.add_argument("--include-top32", action="store_true", help="Save matched Top32 summaries and tokens.")
     p.add_argument("--out", required=True, type=Path)
     a = p.parse_args()
     pool = load(a.pool)
@@ -183,6 +220,8 @@ def main():
         load(a.name_vectors),
         load(a.projector) if a.projector else None,
         a.device,
+        a.include_t6,
+        a.include_top32,
     )
     if a.validation_labels:
         if a.inner is None:

@@ -85,6 +85,23 @@ python scripts/evaluate_oof.py --truth work/E/E__outer_truth.npz --predictions w
 
 The evaluation requires exactly one prediction per row and reports both raw and operational probabilities. Operational output uses the common fit-specific LR-AB probability for both-endpoint-zero evidence. Main scores are four-class pooled OOF metrics per seed, then a three-seed summary; per-fold scores and seed standard deviations are separate summaries.
 
+## V10 comparison arms
+
+Generate the same fit-scoped features with these optional arrays for the 160-epoch comparison family:
+
+| Arm | Scoped feature input |
+| --- | --- |
+| `Q24`, `QS48`, `S24` | Standard 146-column scope. S24 retains ABR and S columns 108–131 (one-based). |
+| `Q24T6` | Scope with `--include-t6`. Fit-standardized T6 occupies columns 132–137, alongside ABR and Q24. |
+| `Top32`, `SetTop32`, `AttentionTop32` | Scope with `--include-top32`. The three methods share the selected event identities and R1 still uses all admissible events. |
+
+```sh
+python scripts/build_scope_suite.py --task E --pool work/E/E__pool_public.npz --labels-dir work/E --name-vectors work/name_vectors.npz --out work/scopes_v10 --device cuda --include-t6 --include-top32 --dry-run
+python scripts/train_classifier.py --suite work/scopes_v10 --task E --suite-arm Q24T6 --out work/E_Q24T6 --budget 160 --device cuda
+```
+
+Run the scope builder without `--dry-run` to create its feature files before training. Reuse the scope and change the arm and output directory for a matched comparison. The suite uses the retained selection grid and seeds in [expanded160.json](../configs/expanded160.json) and the original common AB fallback. [Online Resource 2](../results/README.md#v10-results) records the historical continuation and reuse and the S24 experiment recipe.
+
 ## Replay results and statistical comparisons
 
 With the hash-identified retained inputs:
@@ -103,7 +120,15 @@ python scripts/statistical_analysis.py --dependency-data DEPENDENCIES.npz --term
 python scripts/generate_tables.py --input results/main_seed_summary.csv --out work/tables
 ```
 
-The 78 reported comparisons comprise the original 54 (four families of 12 and one of 6) plus two 12-comparison budget families. Each family retains its own Bonferroni adjustment. Intervals condition on saved predictions and the declared dependence assumptions; two-way clustering combines source and target components minus the pair component. The 160-minus-80 contrasts retain same-query and same-seed pairing. Aggregate interval files retain zero/negative-variance and low-support statuses where applicable. Protocol/source hashes in the family and implementation registries identify the original reference versions; the release manifest identifies the current public files.
+With authorized retained expanded-160 predictions and dependency NPZs, replay 8 contrasts per task and check each original prediction against [the saved hashes](../manifests/expanded160_prediction_hashes.csv):
+
+```sh
+python scripts/replay_expanded160.py --tasks E --predictions AUTHORIZED_E_PREDICTIONS --dependencies AUTHORIZED_DEPENDENCIES --archived --out work/replay160_E
+```
+
+The dependency directory contains `E.npz` for this command. Use [the dependency hashes](../manifests/expanded160_dependency_hashes.csv) to identify the retained source arrays. For new runs, `verify_dataset.py --dependencies-out work/dependencies` can export dependency arrays with the restored pool. Omit `--archived` when replaying newly computed predictions.
+
+The original 78 comparisons comprise 54 earlier comparisons and two 12-comparison budget families. The complete V10 index in Online Resource 2 includes those 78, 32 expanded-160 and four S24 comparisons, for 114 across 11 families. Each family retains its own Bonferroni adjustment. Intervals condition on saved predictions and the declared dependence assumptions; two-way clustering combines source and target components minus the pair component. The 160-minus-80 contrasts retain same-query and same-seed pairing. Aggregate interval files retain zero/negative-variance and low-support statuses where applicable. Protocol/source hashes in the family and implementation registries identify the original reference versions; the release manifest identifies the current public files.
 
 ## Tested scope and numerical conditions
 

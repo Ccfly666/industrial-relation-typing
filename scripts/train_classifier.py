@@ -10,6 +10,29 @@ import torch
 from net import Net
 from paired_stats import cm, macro
 
+STAGES = ("AB", "ABR", "Full")
+LEARNED = {"SetTop32": "Set", "AttentionTop32": "Attention"}
+ACTIVE_PREFIX = {"AB": 71, "ABR": 83, "Full": 146, "Q24": 107,
+                 "Q24T6": 107, "QS48": 131, "S24": 131, "Top32": 83,
+                 "SetTop32": 83, "AttentionTop32": 83}
+
+
+def design(scope, arm):
+    x = np.r_[scope["x_fit"], scope["x_eval"]].astype(np.float32)
+    x[:, ACTIVE_PREFIX[arm]:] = 0
+    if arm == "S24":
+        x[:, 83:107] = 0
+    if arm == "Q24T6":
+        t6 = np.r_[scope["T6_fit"], scope["T6_eval"]]
+        if t6.shape != (len(x), 6) or not np.isfinite(t6).all():
+            raise ValueError("Expected six finite, fit-scaled T6 coordinates per row")
+        x[:, 131:137] = t6
+    if arm == "Top32":
+        top = scope["top32_Q63"]
+        if top.shape != (len(x), 63) or not np.isfinite(top).all():
+            raise ValueError("Expected 63 fit-scaled Top32 coordinates per row")
+        x[:, 83:] = top
+    return x
 
 def load(p):
     with np.load(p, allow_pickle=False) as z:
@@ -36,12 +59,21 @@ def trajectory(scope, arm, lr, epochs, seed, device="cpu", validation=False):
     torch.backends.cudnn.allow_tf32 = False
     torch.use_deterministic_algorithms(True)
     n = len(scope["y_fit"])
-    x = np.r_[scope["x_fit"], scope["x_eval"]].astype(np.float32)
-    cut = {"AB": 71, "ABR": 83, "Full": 146}[arm]
-    x[:, cut:] = 0
+    x = design(scope, arm)
+    tokens = mask = None
+    if arm in LEARNED:
+        token_array, mask_array = scope["top32_tokens"], scope["top32_mask"]
+        if token_array.shape != (len(x), 2, 32, 6) or mask_array.shape != (len(x), 2, 32):
+            raise ValueError("Top32 token or mask dimensions do not match the scope")
+        tokens = torch.as_tensor(token_array, device=device)
+        mask = torch.as_tensor(mask_array, device=device)
+
+    def logits(indices):
+        return net(xx[indices], tokens[indices] if tokens is not None else None,
+                   mask[indices] if mask is not None else None, None)
     xx = torch.from_numpy(x).to(device)
     yy = torch.as_tensor(scope["y_fit"], device=device)
-    net = Net("R1" if arm == "ABR" else arm).to(device)
+    net = Net(LEARNED.get(arm, "R1" if arm == "ABR" else arm)).to(device)
     opt = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=0.001)
     curves = []
     started = time.perf_counter()
@@ -53,7 +85,7 @@ def trajectory(scope, arm, lr, epochs, seed, device="cpu", validation=False):
             ix = torch.as_tensor(order[j : j + 4096], device=device)
             opt.zero_grad(set_to_none=True)
             loss = torch.nn.functional.cross_entropy(
-                net(xx[ix], None, None, None), yy[ix]
+                logits(ix), yy[ix]
             )
             loss.backward()
             torch.nn.utils.clip_grad_norm_(net.parameters(), 5)
@@ -61,19 +93,12 @@ def trajectory(scope, arm, lr, epochs, seed, device="cpu", validation=False):
         if ep % 5 == 0 or ep == epochs:
             net.eval()
             with torch.inference_mode():
-                prob = (
-                    torch.softmax(
-                        torch.cat(
-                            [
-                                net(xx[j : j + 4096], None, None, None)
-                                for j in range(n, len(x), 4096)
-                            ]
-                        ),
-                        1,
-                    )
-                    .cpu()
-                    .numpy()
-                )
+                batches = (logits(slice(j, j + 4096)) for j in range(n, len(x), 4096))
+                if arm in STAGES:
+                    prob = torch.softmax(torch.cat(list(batches)), 1).cpu().numpy()
+                else:
+                    prob = np.concatenate([torch.softmax(batch, 1).cpu().numpy()
+                                           for batch in batches])
             curves.append(
                 dict(
                     epoch=ep,
@@ -111,19 +136,31 @@ def main():
     p.add_argument("--suite", type=Path, help='Directory containing TASK_oO.npz and TASK_oOiI.npz for 5 outer/15 inner scopes.')
     p.add_argument("--task", default="E")
     p.add_argument("--out", required=True, type=Path)
-    p.add_argument("--arm", choices=["AB", "ABR", "Full"], default="Full")
+    p.add_argument("--arm", choices=ACTIVE_PREFIX, default="Full")
+    p.add_argument("--suite-arm", choices=ACTIVE_PREFIX,
+                   help="Run only the specified arm in the nested suite.")
     p.add_argument("--lr", type=float, default=0.001)
     p.add_argument("--epochs", type=int, default=80, help='Single-scope epochs (default: 80); not the suite selection ceiling.')
     p.add_argument("--budget", type=int, choices=[80, 160], default=160, help='Suite epoch ceiling: 80 or 160 (default: 160).')
     p.add_argument("--seed", type=int, default=2026111601)
     p.add_argument("--device", choices=["cpu", "cuda"], default="cpu", help='Execution device (default: cpu).')
     a = p.parse_args()
+    if a.suite_arm == "Q24T6" and a.suite and a.budget != 160:
+        p.error("The reported Q24T6 comparison uses the 160-epoch suite.")
+    if a.device == "cuda" and not torch.cuda.is_available():
+        p.error("CUDA was requested but is unavailable.")
     a.out.mkdir(parents=True, exist_ok=True)
 
     def run(inp, out, arm, lr, ep, seed, val=False):
         out.mkdir(parents=True, exist_ok=True)
+        scope = load(inp)
+        requires = ({"T6_fit", "T6_eval"} if arm == "Q24T6" else
+                    {"top32_Q63"} if arm == "Top32" else
+                    {"top32_tokens", "top32_mask"} if arm in LEARNED else set())
+        if missing := requires.difference(scope):
+            raise ValueError(f"{inp} is missing {', '.join(sorted(missing))}; rebuild with the corresponding feature flag")
         pred, curve, weights, seconds = trajectory(
-            load(inp), arm, lr, ep, seed, a.device, val
+            scope, arm, lr, ep, seed, a.device, val
         )
         np.savez_compressed(out / "prediction.npz", **pred)
         np.savez_compressed(out / "weights.npz", **weights)
@@ -139,7 +176,7 @@ def main():
 
     if a.suite:
         for o in range(5):
-            for arm in ["AB", "ABR", "Full"]:
+            for arm in (a.suite_arm,) if a.suite_arm else STAGES:
                 trials = []
                 for lr in [0.0003, 0.001]:
                     ll = [

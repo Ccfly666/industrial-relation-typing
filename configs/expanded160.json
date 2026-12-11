@@ -1,0 +1,152 @@
+{
+  "main_recipe": "budget160.json",
+  "candidate_epochs": [
+    5,
+    10,
+    15,
+    20,
+    25,
+    30,
+    35,
+    40,
+    45,
+    50,
+    55,
+    60,
+    65,
+    70,
+    75,
+    80,
+    85,
+    90,
+    95,
+    100,
+    105,
+    110,
+    115,
+    120,
+    125,
+    130,
+    135,
+    140,
+    145,
+    150,
+    155,
+    160
+  ],
+  "learning_rates": [
+    0.0003,
+    0.001
+  ],
+  "seed_inner": 2026111601,
+  "outer_seeds": [
+    2026111601,
+    2026111602,
+    2026111603
+  ],
+  "selection": "raw three-fold equal mean, seed 2026111601, grid [.0003,.001] times range(5,161,5), ties lower LR then earlier epoch",
+  "arm_coordinates": {
+    "Q24": "1–107",
+    "Q24T6": "1–107 and 132–137",
+    "QS48": "1–131",
+    "Top32": "1–146, Q63 from selected events",
+    "SetTop32": "1–83 and 64 learned event summary values",
+    "AttentionTop32": "1–83 and 64 learned event summary values"
+  },
+  "beta": [
+    1,
+    5,
+    10
+  ],
+  "event_selection": "32 admitted events per side, descending raw cosine, tied by fit-row order",
+  "event_token": "Four source-to-target type indicators, raw cosine and side index",
+  "t6_features": "float32-kernel sum per side for beta 1,5,10; original fit-scaled Q24 at x[83:107]; population fit standardization of mass at x[131:137]; 33 coordinates zeroed after scaling",
+  "t6_events": "Each retained incident mapping in fit graph, same-role query-block excluded, stable original fit-row order, clipped opposite-end normalized frozen MiniLM dot product; target local strict classes reversed to match global labels",
+  "training_history": {
+    "summary_matched_reuse": {
+      "new": 286,
+      "continued_checkpoint": 548,
+      "identical_outer_recipe": 66
+    },
+    "t6_fit_paths": {
+      "inner": 120,
+      "outer": 60
+    },
+    "continuation": "Only complete model+AdamW+CPU/CUDA RNG checkpoint with exact input/model/RNG identity; otherwise fresh full160",
+    "reference_arms": [
+      "ABR",
+      "Full"
+    ]
+  },
+  "freeze_locks": {
+    "summary_and_matched_events": {
+      "sha256": "c2f9c2603e1f2f2812cdea403f7006a8d2bc47ee92900543fd5299c4d43f22c4",
+      "utc": "2026-12-02T05:05:39.604775+00:00",
+      "outer_labels_read": false
+    },
+    "total_kernel_weight": {
+      "sha256": "cf590df8c956064c3e6227a8e10697ab00313ebd227f7e2be7a49e30e183d75d",
+      "utc": "2026-12-02T07:56:03.379399+00:00",
+      "T6_scores_seen": false
+    }
+  },
+  "scorer_lock": "2e2faff492cc5d14f6369915123cbd74e4e2136f728edc96e7cade6548910705",
+  "original_source_sha256": {
+    "top32_statistics": "2806a8de1986cc302fb313d493d923eb99cb36ec37b8de9cc804954e2a74c01e",
+    "top32_event_net": "41e967b7aa0accb40b3057d73f2e3d5900b4d165c7ffddc8535a50b65bc6084d",
+    "matched_event_training": "629fc4762294f9d219347b31865872da0f827e801a96cb024f7617dc2e709f08",
+    "t6_features": "0d091208255f90be0dbf20af924490debcb65b73391c87f3ff25f9d4e6739cf2",
+    "t6_training": "c85eab173986a6857ad28e1e689a11eeec90879f537c84f7ce8aafac75e09274",
+    "t6_frozen_feature_source": "0d091208255f90be0dbf20af924490debcb65b73391c87f3ff25f9d4e6739cf2",
+    "endpoint_statistics": "f33670a823870725681ef4612ac12e13ec581e8704e598655f637b8ab9deeaf3"
+  },
+  "comparison_families": {
+    "mechanism": {
+      "family_size": 8,
+      "comparisons": [
+        [
+          "QS48",
+          "Q24"
+        ],
+        [
+          "Full",
+          "QS48"
+        ]
+      ]
+    },
+    "matched_events": {
+      "family_size": 12,
+      "comparisons": [
+        [
+          "Top32",
+          "SetTop32"
+        ],
+        [
+          "Top32",
+          "AttentionTop32"
+        ],
+        [
+          "Top32",
+          "Full"
+        ]
+      ]
+    },
+    "supplementary_T6": {
+      "family_size": 12,
+      "comparisons": [
+        [
+          "Q24",
+          "ABR"
+        ],
+        [
+          "Q24T6",
+          "Q24"
+        ],
+        [
+          "QS48",
+          "Q24T6"
+        ]
+      ]
+    }
+  }
+}

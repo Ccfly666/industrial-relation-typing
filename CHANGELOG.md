@@ -1,5 +1,11 @@
 # Changelog
 
+## V10 reproduction update
+
+- Added the retained T6, S24 and matched-event comparison entry points alongside the original MLP suite.
+- Added expanded-160 replay using the original comparison families and archive identities.
+- Updated setup and result navigation for V10.
+
 ## 2026-11-28 — Reproduction workflow and documentation
 
 - Added explicit CPU/CUDA installation paths and a method-to-code index.

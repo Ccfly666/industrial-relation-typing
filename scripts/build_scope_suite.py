@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 
-def plan(task, pool, labels_dir, name_vectors, out, device="cpu", projectors_dir=None):
+def plan(task, pool, labels_dir, name_vectors, out, device="cpu", projectors_dir=None, include_t6=False, include_top32=False):
     """Return five outer and fifteen inner commands; never consume outer truth."""
     commands = []
     builder = Path(__file__).with_name("build_features.py")
@@ -28,6 +28,10 @@ def plan(task, pool, labels_dir, name_vectors, out, device="cpu", projectors_dir
                 ]
             if projectors_dir is not None:
                 command += ["--projector", str(Path(projectors_dir) / f"{name}_projector.npz")]
+            if include_t6:
+                command.append("--include-t6")
+            if include_top32:
+                command.append("--include-top32")
             commands.append(command)
     return commands
 
@@ -59,9 +63,11 @@ def main():
     parser.add_argument("--projectors-dir", type=Path, help="Optional directory of TASK_oO[iI]_projector.npz files.")
     parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--include-t6", action="store_true")
+    parser.add_argument("--include-top32", action="store_true")
     args = parser.parse_args()
     commands = plan(args.task, args.pool, args.labels_dir, args.name_vectors,
-                    args.out, args.device, args.projectors_dir)
+                    args.out, args.device, args.projectors_dir, args.include_t6, args.include_top32)
     if args.dry_run:
         print(json.dumps({"task": args.task, "scopes": len(commands), "commands": commands}, indent=2))
         return

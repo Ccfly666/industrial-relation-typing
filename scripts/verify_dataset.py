@@ -15,6 +15,7 @@ def main():
     p.add_argument("--task", required=True)
     p.add_argument("--name-vectors", type=Path)
     p.add_argument("--out", required=True, type=Path)
+    p.add_argument("--dependencies-out", type=Path, help="Directory for scoring dependency NPZs.")
     a = p.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     contract = Path(__file__).resolve().parents[1] / "manifests/data_hashes.csv"
@@ -105,6 +106,12 @@ def main():
         )
     np.savez_compressed(a.out / f"{a.task}__pool_public.npz", **pool)
     np.savez_compressed(a.out / f"{a.task}__outer_truth.npz", rows=rows, y=y)
+    if a.dependencies_out:
+        a.dependencies_out.mkdir(parents=True, exist_ok=True)
+        _, fact = np.unique(pool["groups"], return_inverse=True)
+        _, pair = np.unique(np.column_stack((u, v)), axis=0, return_inverse=True)
+        np.savez_compressed(a.dependencies_out / f"{a.task}.npz", rows=rows, y=y,
+                            fold=pool["outer_fold"], fact=fact, source=u, target=v, pair=pair)
     for o in range(5):
         for inner in [None, 0, 1, 2]:
             ft = (

@@ -37,6 +37,8 @@ Request availability of retained inputs through a [repository issue](https://git
 
 The split CSVs contain reference-cell indices, row identifiers, dependency-group hashes and fold assignments. Join them against the matching RDF snapshot to obtain names and labels. Historical role/Guard and cross-source screening decisions are retained metadata.
 
+For expanded-160 replay, use [the prediction hashes](manifests/expanded160_prediction_hashes.csv) and [the dependency hashes](manifests/expanded160_dependency_hashes.csv). Online Resource 2 records the S24 hashes under `v92/s24/`.
+
 Name vectors, fit-specific projectors, individual prediction files and statistical dependency arrays are additional inputs for exact retained-asset replay. Their schemas and hash conventions are in [REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md). Where rights permit, availability can be discussed through the repository issue tracker; retained input access is subject to the source terms. Newly rebuilt features can be evaluated with their own provenance and numerical environment.
 
 ## License
