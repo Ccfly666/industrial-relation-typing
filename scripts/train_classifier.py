@@ -12,12 +12,13 @@ from paired_stats import cm, macro
 
 STAGES = ("AB", "ABR", "Full")
 LEARNED = {"SetTop32": "Set", "AttentionTop32": "Attention"}
-ACTIVE_PREFIX = {"AB": 71, "ABR": 83, "Full": 146, "Q24": 107,
+ACTIVE_PREFIX = {"AB": 71, "AB+S4": 75, "ABR": 83, "Full": 146, "Q24": 107,
                  "Q24T6": 107, "QS48": 131, "S24": 131, "Top32": 83,
                  "SetTop32": 83, "AttentionTop32": 83}
 
 
 def design(scope, arm):
+    # The scope already contains fit-standardized coordinates. Mask afterward.
     x = np.r_[scope["x_fit"], scope["x_eval"]].astype(np.float32)
     x[:, ACTIVE_PREFIX[arm]:] = 0
     if arm == "S24":
@@ -73,7 +74,8 @@ def trajectory(scope, arm, lr, epochs, seed, device="cpu", validation=False):
                    mask[indices] if mask is not None else None, None)
     xx = torch.from_numpy(x).to(device)
     yy = torch.as_tensor(scope["y_fit"], device=device)
-    net = Net(LEARNED.get(arm, "R1" if arm == "ABR" else arm)).to(device)
+    net_arm = {"AB+S4": "AB_S4", "ABR": "R1"}.get(arm, arm)
+    net = Net(LEARNED.get(arm, net_arm)).to(device)
     opt = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=0.001)
     curves = []
     started = time.perf_counter()
@@ -94,7 +96,7 @@ def trajectory(scope, arm, lr, epochs, seed, device="cpu", validation=False):
             net.eval()
             with torch.inference_mode():
                 batches = (logits(slice(j, j + 4096)) for j in range(n, len(x), 4096))
-                if arm in STAGES:
+                if arm in STAGES or arm == "AB+S4":
                     prob = torch.softmax(torch.cat(list(batches)), 1).cpu().numpy()
                 else:
                     prob = np.concatenate([torch.softmax(batch, 1).cpu().numpy()
@@ -145,6 +147,8 @@ def main():
     p.add_argument("--seed", type=int, default=2026111601)
     p.add_argument("--device", choices=["cpu", "cuda"], default="cpu", help='Execution device (default: cpu).')
     a = p.parse_args()
+    if a.suite_arm == "AB+S4" and a.suite and a.budget != 160:
+        p.error("The reported AB+S4 comparison uses the 160-epoch suite.")
     if a.suite_arm == "Q24T6" and a.suite and a.budget != 160:
         p.error("The reported Q24T6 comparison uses the 160-epoch suite.")
     if a.device == "cuda" and not torch.cuda.is_available():

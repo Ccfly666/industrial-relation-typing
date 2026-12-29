@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "Please cite this software and record the commit used."
-title: "Industrial relation typing: reproducible research code"
+title: "Q-MERT: Query-Conditioned Mapping Evidence for Relation Typing across Industrial Taxonomies"
 type: software
 authors:
   - family-names: Li
@@ -8,6 +8,5 @@ authors:
   - family-names: Zhou
     given-names: Chuan
 repository-code: "https://github.com/Ccfly666/industrial-relation-typing"
-version: "2026.12.11"
+version: "q-mert-v13.3"
 license: MIT
-date-released: 2026-12-11

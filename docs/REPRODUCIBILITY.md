@@ -1,5 +1,25 @@
 # Reproducing the experiments
 
+## Current Q-MERT companion
+
+Start with `python reproduction/verify_qmert.py` and the [experiment-specific entries](../reproduction/README.md). This uses the V13.3 [OR2 identity](../PROVENANCE.md) and selected byte-identical aggregate files. Section commands below retain the industrial portable workflow and the historical V10 comparison paths.
+
+### AB+S4
+
+The portable input uses the original 146-column layout. The scope builder's R1 code standardizes its 12 coordinates using fit rows. The AB+S4 CLI masks [75,146) after that scaling. S4 is formed from log1p of both admissible counts, followed by both availability indicators. ABR adds both four-class proportions in local direction. Read the [release configuration](../configs/qmert-v13.3.json) and the [original control protocol](../results/v13.3/V11/main/protocol.json). Retained-cache verification compared the portable mask to the 80 original fit-scope input hashes. Freshly built scopes have their own provenance.
+
+### Encoders and prompts
+
+ModernBERT uses [answerdotai/ModernBERT-base at the pinned revision](https://huggingface.co/answerdotai/ModernBERT-base/tree/8949b909ec900327062f0ebf497f51aef5e6f0c8) with Transformers 4.51.3 and the historical Torch 2.5.1 CUDA 11.8 build. Each of the 20 outer fits uses seed 2026111601, three epochs, SDPA and BF16 autocast. Sequence length is at most 256. The original model uses a native four-way classification head. T is LR on the same final-layer first-token vector and B7. TR adds R1 and TFull also adds Q63. The common T probabilities supply the double-empty fallback for the evidence heads. Report single-seed results, with no across-seed SD. The pinned [protocol](../results/v13.3/V11/modernbert/protocol.json) records the base weight hash.
+
+Qwen uses [Qwen3-8B-GGUF](https://huggingface.co/Qwen/Qwen3-8B-GGUF/tree/7c41481f57cb95916b40956ab2f0b139b296d974), Q4_K_M, llama.cpp build b13435 with Vulkan, a 2,048-token context, thinking disabled, temperature zero and seed 20261218. The protocol samples ten queries per task, fold and class. L0 classifies directly. H0 asks first about equivalence and then resolves related pairs. H1 adds admissible mapping history to the same procedure. The equal-allocation score uses the 800 sampled queries. For the population-weighted score, multiply each stratum's counts by its original size divided by ten, then compute macro-F1 on the resulting matrix. The fifth column counts invalid predictions toward false negatives. The templates and settings support inspection of the locked recipe. The aggregate entry is the public verification path for the saved calls.
+
+The ModernBERT and Qwen dependencies are optional for these studies and separate from core installation. The public commands verify stored scores without downloading model files.
+
+### CPC–SITC
+
+Use the [CPC–SITC source check](../DATA_ACCESS.md#cpcsitc-external-correspondence) to reproduce the reference counts and read the [protocol](../results/v13.3/V11/cpc_sitc/protocol.json) for the 20 domains. Group by the ordered namespaced category pair. The outer stratified grouped split uses seed 20261010 and each three-way inner split uses seed 20261020 plus the zero-based outer fold. Each fit graph sorts fact groups by the SHA-256 of `MS15|16|` followed by the group ID, then blocks eight at a time. Training rows exclude their complete block. Evaluation rows see only the relevant fit graph. The shared LR, rule and model predictions use fit-visible evidence only. The CPC section 4 evaluation is a slice of the original pooled outer-fold predictions. HS-based range checking shares upstream data with the correspondence. Assertion authorship and additional dependency metadata are unavailable.
+
 ## Environment and inputs
 
 The tested environment uses Python 3.12.14, PyTorch 2.5.1+cu118, NumPy 2.1.3, SciPy 1.15.3, scikit-learn 1.6.1 and Matplotlib 3.10.0. The reference classifier runs in CUDA float32 with TF32 and AMP disabled. Package versions are recorded in `requirements-lock.txt`. Install the CPU or CUDA 11.8 build using the explicit commands in the README. A fresh Python 3.12 CPU environment is used for component/CLI/table checks; the CUDA environment above is the historical experiment reference. CPU component checks do not reproduce CUDA training scores.

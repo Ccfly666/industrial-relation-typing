@@ -1,5 +1,11 @@
 # Changelog
 
+## Q-MERT V13.3 submission companion
+
+- Added the validated portable AB+S4 mask and a nested training command for prepared scopes.
+- Indexed 127 comparisons across 14 families and added the ModernBERT, Qwen and CPC–SITC aggregate checks.
+- Bound the public extracts to the V13.3 OR2 archive. Documented the original source object, patch bases and reproduction limits.
+
 ## 2026-12-11 — V10 result verification
 
 - Added the V10 aggregate result files, comparison index and verification commands.

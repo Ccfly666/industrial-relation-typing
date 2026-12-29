@@ -1,0 +1,204 @@
+diff --git a/README.md b/README.md
+index 3c3cd44..e2ff7bc 100644
+--- a/README.md
++++ b/README.md
+@@ -1,6 +1,6 @@
+ # Industrial Relation Typing
+ 
+-Research implementation accompanying **Multi-source Concept Representation and Query-conditioned Relational Evidence for Fine-grained Semantic Relation Typing in Industrial Taxonomies** (manuscript; publication details pending).
++Research implementation accompanying **Fine-Grained Semantic Relation Typing in Industrial Taxonomies with Query-Conditioned Mapping Evidence**.
+ 
+ Given a related, ordered concept pair `(source, target)`, predict its semantic scope relation. Disjoint pairs are outside this four-class task.
+ 
+@@ -124,3 +124,12 @@ Operational pooled OOF Macro-F1 (%), averaged over three seeds. Each epoch ceili
+ Use [CITATION.cff](CITATION.cff) to cite the software and record the immutable commit used. Manuscript bibliographic details will be added when available.
+ 
+ Project-owned code is released under the [MIT License](LICENSE). Benchmark and model terms are described in [DATA_ACCESS.md](DATA_ACCESS.md) and [third-party notices](docs/THIRD_PARTY_LICENSES.md).
++
++## Total kernel weight comparison
++
++For the ABR+Q24+T6 comparison, use the same split manifests and name vectors.
++Add `--include-t6` to the scope builder to save independently fit-scaled
++source and target total kernel weights at beta 1, 5 and 10. Then add
++`--suite-arm Q24T6 --budget 160 --device cuda` to the nested classifier command.
++The arm keeps its active values in columns 1–107 and 132–137 (one-based).
++The paper's Online Resource 2 supplies the saved scores and paired intervals.
+diff --git a/scripts/build_features.py b/scripts/build_features.py
+index c96bac6..63f1e57 100644
+--- a/scripts/build_features.py
++++ b/scripts/build_features.py
+@@ -8,7 +8,7 @@ from sklearn.linear_model import LogisticRegression
+ from sklearn.exceptions import ConvergenceWarning
+ from method import fit_a64, text_matrices, q63
+ from r1 import relation_features
+-from q63_kernel import summarize
++from q63_kernel import summarize, kernel_totals
+ from threadpoolctl import threadpool_limits
+ 
+ 
+@@ -17,7 +17,7 @@ def load(p):
+         return dict(z)
+ 
+ 
+-def build(pool, fit, ev, y, vectors, projector=None, device="cpu"):
++def build(pool, fit, ev, y, vectors, projector=None, device="cpu", include_t6=False):
+     """Build one scope from explicit fit labels and ordered endpoint vectors.
+ 
+     Return standardized 146-column fit/evaluation arrays, their row identities,
+@@ -69,6 +69,7 @@ def build(pool, fit, ev, y, vectors, projector=None, device="cpu"):
+     es = []
+     hs = []
+     N = len(pos)
++    totals = np.zeros((N, 6)) if include_t6 else None
+     qb = np.r_[blocks, np.full(len(ev), -1)]
+     for side in [0, 1]:
+         Q = np.zeros((N, 3, 4))
+@@ -92,6 +93,8 @@ def build(pool, fit, ev, y, vectors, projector=None, device="cpu"):
+                 S[ix] = s
+                 E[ix] = ess
+                 H[ix] = h
++                if include_t6:
++                    totals[ix, side * 3 : (side + 1) * 3] = kernel_totals(sim, allow)
+         qs.append(Q)
+         ss.append(S)
+         es.append(E)
+@@ -139,7 +142,7 @@ def build(pool, fit, ev, y, vectors, projector=None, device="cpu"):
+         raise ValueError(
+             "Common LR fallback did not converge within declared numerical budget"
+         )
+-    return dict(
++    result = dict(
+         x_fit=full[:n],
+         x_eval=full[n:],
+         y_fit=y,
+@@ -154,6 +157,14 @@ def build(pool, fit, ev, y, vectors, projector=None, device="cpu"):
+         fallback_coef=model.coef_,
+         fallback_intercept=model.intercept_,
+     )
++    if include_t6:
++        mean = totals[:n].mean(0)
++        scale = totals[:n].std(0)
++        scale[scale < 1e-12] = 1
++        standardized = ((totals - mean) / scale).astype(np.float32)
++        result.update(raw_T6=totals, T6_mean=mean, T6_scale=scale,
++                      T6_fit=standardized[:n], T6_eval=standardized[n:])
++    return result
+ 
+ 
+ def main():
+@@ -166,6 +177,7 @@ def main():
+     p.add_argument("--outer", required=True, type=int)
+     p.add_argument("--inner", type=int)
+     p.add_argument("--device", default="cpu")
++    p.add_argument("--include-t6", action="store_true", help="Save separate fit-scaled total kernel weights.")
+     p.add_argument("--out", required=True, type=Path)
+     a = p.parse_args()
+     pool = load(a.pool)
+@@ -183,6 +195,7 @@ def main():
+         load(a.name_vectors),
+         load(a.projector) if a.projector else None,
+         a.device,
++        a.include_t6,
+     )
+     if a.validation_labels:
+         if a.inner is None:
+diff --git a/scripts/build_scope_suite.py b/scripts/build_scope_suite.py
+index 0467b98..f90f70f 100644
+--- a/scripts/build_scope_suite.py
++++ b/scripts/build_scope_suite.py
+@@ -7,7 +7,7 @@ import subprocess
+ import sys
+ 
+ 
+-def plan(task, pool, labels_dir, name_vectors, out, device="cpu", projectors_dir=None):
++def plan(task, pool, labels_dir, name_vectors, out, device="cpu", projectors_dir=None, include_t6=False):
+     """Return five outer and fifteen inner commands; never consume outer truth."""
+     commands = []
+     builder = Path(__file__).with_name("build_features.py")
+@@ -28,6 +28,8 @@ def plan(task, pool, labels_dir, name_vectors, out, device="cpu", projectors_dir
+                 ]
+             if projectors_dir is not None:
+                 command += ["--projector", str(Path(projectors_dir) / f"{name}_projector.npz")]
++            if include_t6:
++                command.append("--include-t6")
+             commands.append(command)
+     return commands
+ 
+@@ -59,9 +61,10 @@ def main():
+     parser.add_argument("--projectors-dir", type=Path, help="Optional directory of TASK_oO[iI]_projector.npz files.")
+     parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
+     parser.add_argument("--dry-run", action="store_true")
++    parser.add_argument("--include-t6", action="store_true")
+     args = parser.parse_args()
+     commands = plan(args.task, args.pool, args.labels_dir, args.name_vectors,
+-                    args.out, args.device, args.projectors_dir)
++                    args.out, args.device, args.projectors_dir, args.include_t6)
+     if args.dry_run:
+         print(json.dumps({"task": args.task, "scopes": len(commands), "commands": commands}, indent=2))
+         return
+diff --git a/scripts/q63_kernel.py b/scripts/q63_kernel.py
+index 5dd72e3..3f92bdb 100644
+--- a/scripts/q63_kernel.py
++++ b/scripts/q63_kernel.py
+@@ -5,6 +5,14 @@ import numpy as np
+ cfg = {"temperatures": [1, 5, 10]}
+ 
+ 
++def kernel_totals(sim, allow):
++    """Return unnormalized kernel mass at each scale for each query row."""
++    return np.column_stack([
++        (np.exp(beta * (sim - 1)) * allow).sum(axis=1)
++        for beta in cfg["temperatures"]
++    ])
++
++
+ def summarize(sim, allow, labels):
+     """Summarize one endpoint side before any fit-only standardization.
+ 
+diff --git a/scripts/train_classifier.py b/scripts/train_classifier.py
+index 6d3671f..adafae4 100644
+--- a/scripts/train_classifier.py
++++ b/scripts/train_classifier.py
+@@ -10,6 +10,7 @@ import torch
+ from net import Net
+ from paired_stats import cm, macro
+ 
++STAGES = ("AB", "ABR", "Full")
+ 
+ def load(p):
+     with np.load(p, allow_pickle=False) as z:
+@@ -37,8 +38,13 @@ def trajectory(scope, arm, lr, epochs, seed, device="cpu", validation=False):
+     torch.use_deterministic_algorithms(True)
+     n = len(scope["y_fit"])
+     x = np.r_[scope["x_fit"], scope["x_eval"]].astype(np.float32)
+-    cut = {"AB": 71, "ABR": 83, "Full": 146}[arm]
++    cut = {"AB": 71, "ABR": 83, "Full": 146, "Q24T6": 107}[arm]
+     x[:, cut:] = 0
++    if arm == "Q24T6":
++        t6 = np.r_[scope["T6_fit"], scope["T6_eval"]]
++        if t6.shape != (len(x), 6) or not np.isfinite(t6).all():
++            raise ValueError("Expected six finite, fit-scaled T6 coordinates per row")
++        x[:, 131:137] = t6
+     xx = torch.from_numpy(x).to(device)
+     yy = torch.as_tensor(scope["y_fit"], device=device)
+     net = Net("R1" if arm == "ABR" else arm).to(device)
+@@ -111,7 +117,9 @@ def main():
+     p.add_argument("--suite", type=Path, help='Directory containing TASK_oO.npz and TASK_oOiI.npz for 5 outer/15 inner scopes.')
+     p.add_argument("--task", default="E")
+     p.add_argument("--out", required=True, type=Path)
+-    p.add_argument("--arm", choices=["AB", "ABR", "Full"], default="Full")
++    p.add_argument("--arm", choices=(*STAGES, "Q24T6"), default="Full")
++    p.add_argument("--suite-arm", choices=(*STAGES, "Q24T6"),
++                   help="Run only the specified arm in the nested suite.")
+     p.add_argument("--lr", type=float, default=0.001)
+     p.add_argument("--epochs", type=int, default=80, help='Single-scope epochs (default: 80); not the suite selection ceiling.')
+     p.add_argument("--budget", type=int, choices=[80, 160], default=160, help='Suite epoch ceiling: 80 or 160 (default: 160).')
+@@ -139,7 +147,7 @@ def main():
+ 
+     if a.suite:
+         for o in range(5):
+-            for arm in ["AB", "ABR", "Full"]:
++            for arm in (a.suite_arm,) if a.suite_arm else STAGES:
+                 trials = []
+                 for lr in [0.0003, 0.001]:
+                     ll = [

@@ -1,0 +1,19 @@
+--- a/scripts/train_classifier.py
++++ b/scripts/train_classifier.py
+@@ -13,13 +13,15 @@
+ STAGES = ("AB", "ABR", "Full")
+ LEARNED = {"SetTop32": "Set", "AttentionTop32": "Attention"}
+ ACTIVE_PREFIX = {"AB": 71, "ABR": 83, "Full": 146, "Q24": 107,
+-                 "Q24T6": 107, "QS48": 131, "Top32": 83,
++                 "Q24T6": 107, "QS48": 131, "S24": 131, "Top32": 83,
+                  "SetTop32": 83, "AttentionTop32": 83}
+ 
+ 
+ def design(scope, arm):
+     x = np.r_[scope["x_fit"], scope["x_eval"]].astype(np.float32)
+     x[:, ACTIVE_PREFIX[arm]:] = 0
++    if arm == "S24":
++        x[:, 83:107] = 0
+     if arm == "Q24T6":
+         t6 = np.r_[scope["T6_fit"], scope["T6_eval"]]
+         if t6.shape != (len(x), 6) or not np.isfinite(t6).all():

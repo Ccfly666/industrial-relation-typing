@@ -9,3 +9,5 @@
 Statistical replay is different: `verify_reported_results.py` reads `manifests/original54_replay.json`, and `statistical_analysis.py --terms FILE.json` reads the supplied signed prediction terms. Those are executable input specifications.
 
 Numeric settings, seeds, tolerances, prefix checks and continuation safeguards are preserved from the original recipes. The 80/160 families use the same 146-coordinate layout and common zero-evidence fallback.
+
+[qmert-v13.3.json](qmert-v13.3.json) records the submission version, the four active prefixes and the pinned additional study protocols. To run AB+S4 use `train_classifier.py --suite-arm AB+S4 --budget 160` with the required suite, task and output options. The default suite preserves its historical AB/ABR/Full behavior.

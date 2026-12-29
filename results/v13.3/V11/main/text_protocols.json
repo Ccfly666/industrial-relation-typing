@@ -1,0 +1,116 @@
+[
+  {
+    "task_scope": "ECU",
+    "encoder": "BERT",
+    "source_sha256": "ebcaf551ab51963b284b174136760c8f55e4912bf914df605db863dfedcdc323",
+    "settings": {
+      "model": "official google-bert/bert-base-uncased joint cross-encoder, all layers task supervised, native four-class CE",
+      "input": "exact same SUP01 public name + BFS3 ancestor texts, 126 WordPieces each, max255 special-token pair padded256; verified exact uncased BERT vocabulary; added correct BERT segment IDs",
+      "seeds": [
+        2026111601,
+        2026111602,
+        2026111603
+      ],
+      "lr_grid": [
+        1e-05,
+        3e-05
+      ],
+      "max_epochs": 5,
+      "checkpoints": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "selection": "all three legal inner scopes at first seed; best mean native four-class Macro-F1 checkpoint; ties smaller lr then earlier epoch; outer refit fixed choice at all three seeds",
+      "schedule": "five-epoch linear decay horizon fixed in both inner and outer runs;10% warmup; stopping at chosen checkpoint preserves same learning-rate trajectory",
+      "optimizer": "AdamW decay.01 except bias/LayerNorm; beta(.9,.999) eps1e-8; gradient norm1; ordinary CE no sampling",
+      "effective_batch": 32,
+      "micro_batch": "selected by predeclared synthetic memory-only gate: max4/8/16/32 within3.3GiB allocated, effective32 unchanged",
+      "AMP": "fp16 GradScaler, record skipped updates",
+      "native": "trained BERT native four-class head; no graph used in encoder training",
+      "paired_heads": "exact same frozen task-supervised final CLS768 per outer+seed, mean/std fit-only, B7 shared; fixed multinomial LR C1 lbfgs tol1e-6 maxiter3000 retry10000 only numeric nonconvergence; T,TR,TFull=CLS+B7,+R1,+R1+63 respectively",
+      "operational": "TR and TFull bothzero use same corresponding newly trained T probabilities; raw all saved; Native has no graph fallback"
+    }
+  },
+  {
+    "task_scope": "ECU",
+    "encoder": "TaSeR",
+    "source_sha256": "efa2b137ac86168686bdf799a51fbd0e36b93e213e20a855988e68b7e65a0779",
+    "settings": {
+      "source": "Sven Hertling official Figshare TaSeR supplementary.zip version1, DOI10.6084/m9.figshare.21750338.v1",
+      "method": "actual author-released general relation-supervised DistilBERT; replace seven-way final classifier with new four-way output, retain encoder and pre-classifier; all layers trainable",
+      "input": "exact verified SUP01 public name+BFS3 ancestor pair tokens; no new hierarchy-as-Gold",
+      "seeds": [
+        2026111303,
+        2026111602,
+        2026111603
+      ],
+      "max_epochs": 3,
+      "lr": 2e-05,
+      "effective_batch": 32,
+      "micro_batch": 8,
+      "optimizer": "AdamW wd.01 except bias/LayerNorm; warmup10%,linear3epochs,gradnorm1; unweightedCE; fp16AMP skips recorded",
+      "selection": "fixed normal recipe inherited SUP01/PAPER05, no outer selection or tuning; first seed/shuffle exactly SUP01 protocol to match specified vanilla DistilBERT recipe; extra two full-pipeline seeds; not reproducing original multi-backbone PBT",
+      "paired_heads": "same saved CLS and same fixed T/TR/TFull C1 readouts/scalers as frozen BERT arm; own T exact zero fallback for TR/TFull"
+    }
+  },
+  {
+    "task_scope": "G",
+    "encoder": "BERT",
+    "source_sha256": "d44b5b088cfb19ce879147103cc66041e2441a355b2864dbaf1e4f1b8a40c097",
+    "settings": {
+      "model": "official google-bert/bert-base-uncased joint cross-encoder, all layers task supervised, native four-class CE",
+      "input": "exact same SUP01 public name + BFS3 ancestor texts, 126 WordPieces each, max255 special-token pair padded256; verified exact uncased BERT vocabulary; added correct BERT segment IDs",
+      "seeds": [
+        2026111601,
+        2026111602,
+        2026111603
+      ],
+      "lr_grid": [
+        1e-05,
+        3e-05
+      ],
+      "max_epochs": 5,
+      "checkpoints": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "selection": "all three legal inner scopes at first seed; best mean native four-class Macro-F1 checkpoint; ties smaller lr then earlier epoch; outer refit fixed choice at all three seeds",
+      "schedule": "five-epoch linear decay horizon fixed in both inner and outer runs;10% warmup; stopping at chosen checkpoint preserves same learning-rate trajectory",
+      "optimizer": "AdamW decay.01 except bias/LayerNorm; beta(.9,.999) eps1e-8; gradient norm1; ordinary CE no sampling",
+      "effective_batch": 32,
+      "micro_batch": "selected by predeclared synthetic memory-only gate: max4/8/16/32 within3.3GiB allocated, effective32 unchanged",
+      "AMP": "fp16 GradScaler, record skipped updates",
+      "native": "trained BERT native four-class head; no graph used in encoder training",
+      "paired_heads": "exact same frozen task-supervised final CLS768 per outer+seed, mean/std fit-only, B7 shared; fixed multinomial LR C1 lbfgs tol1e-6 maxiter3000 retry10000 only numeric nonconvergence; T,TR,TFull=CLS+B7,+R1,+R1+63 respectively",
+      "operational": "TR and TFull bothzero use same corresponding newly trained T probabilities; raw all saved; Native has no graph fallback"
+    }
+  },
+  {
+    "task_scope": "G",
+    "encoder": "TaSeR",
+    "source_sha256": "7b75484c370def82e1a83f82b354f04928b7a8a7baf9e1c974d41a4467124ead",
+    "settings": {
+      "source": "Sven Hertling official Figshare TaSeR supplementary.zip version1, DOI10.6084/m9.figshare.21750338.v1",
+      "method": "actual author-released general relation-supervised DistilBERT; replace seven-way final classifier with new four-way output, retain encoder and pre-classifier; all layers trainable",
+      "input": "exact verified SUP01 public name+BFS3 ancestor pair tokens; no new hierarchy-as-Gold",
+      "seeds": [
+        2026111303,
+        2026111602,
+        2026111603
+      ],
+      "max_epochs": 3,
+      "lr": 2e-05,
+      "effective_batch": 32,
+      "micro_batch": 8,
+      "optimizer": "AdamW wd.01 except bias/LayerNorm; warmup10%,linear3epochs,gradnorm1; unweightedCE; fp16AMP skips recorded",
+      "selection": "fixed normal recipe inherited SUP01/PAPER05, no outer selection or tuning; first seed/shuffle exactly SUP01 protocol to match specified vanilla DistilBERT recipe; extra two full-pipeline seeds; not reproducing original multi-backbone PBT",
+      "paired_heads": "same saved CLS and same fixed T/TR/TFull C1 readouts/scalers as frozen BERT arm; own T exact zero fallback for TR/TFull"
+    }
+  }
+]

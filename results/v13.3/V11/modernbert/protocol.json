@@ -1,0 +1,151 @@
+{
+  "model": "answerdotai/ModernBERT-base",
+  "revision": "8949b909ec900327062f0ebf497f51aef5e6f0c8",
+  "weight_sha256": "340ac08b74eef0d7bdec2d7981a6a3d4249bf0e6aab60634b72ad02c2b8023a9",
+  "tier": "M20",
+  "formal_outer_fits": 20,
+  "inner_paths": 0,
+  "seed": 2026111601,
+  "learning_rate": 2e-05,
+  "epochs": 3,
+  "effective_batch": 32,
+  "micro": 4,
+  "warmup": 0.1,
+  "weight_decay": 0.01,
+  "gradient_clip": 1,
+  "precision": "BF16 autocast, FP32 parameters and optimizer states",
+  "attention": "SDPA",
+  "checkpointing": true,
+  "outputs": [
+    "Native",
+    "T",
+    "TR",
+    "TFull"
+  ],
+  "scope_counts": [
+    {
+      "task": "E",
+      "outer": 0,
+      "n": 2622,
+      "batches": 82
+    },
+    {
+      "task": "E",
+      "outer": 1,
+      "n": 2617,
+      "batches": 82
+    },
+    {
+      "task": "E",
+      "outer": 2,
+      "n": 2618,
+      "batches": 82
+    },
+    {
+      "task": "E",
+      "outer": 3,
+      "n": 2613,
+      "batches": 82
+    },
+    {
+      "task": "E",
+      "outer": 4,
+      "n": 2618,
+      "batches": 82
+    },
+    {
+      "task": "C",
+      "outer": 0,
+      "n": 8669,
+      "batches": 271
+    },
+    {
+      "task": "C",
+      "outer": 1,
+      "n": 8494,
+      "batches": 266
+    },
+    {
+      "task": "C",
+      "outer": 2,
+      "n": 8685,
+      "batches": 272
+    },
+    {
+      "task": "C",
+      "outer": 3,
+      "n": 8721,
+      "batches": 273
+    },
+    {
+      "task": "C",
+      "outer": 4,
+      "n": 8703,
+      "batches": 272
+    },
+    {
+      "task": "U",
+      "outer": 0,
+      "n": 80256,
+      "batches": 2508
+    },
+    {
+      "task": "U",
+      "outer": 1,
+      "n": 80256,
+      "batches": 2508
+    },
+    {
+      "task": "U",
+      "outer": 2,
+      "n": 80256,
+      "batches": 2508
+    },
+    {
+      "task": "U",
+      "outer": 3,
+      "n": 80255,
+      "batches": 2508
+    },
+    {
+      "task": "U",
+      "outer": 4,
+      "n": 80257,
+      "batches": 2509
+    },
+    {
+      "task": "G",
+      "outer": 0,
+      "n": 13525,
+      "batches": 423
+    },
+    {
+      "task": "G",
+      "outer": 1,
+      "n": 13897,
+      "batches": 435
+    },
+    {
+      "task": "G",
+      "outer": 2,
+      "n": 13822,
+      "batches": 432
+    },
+    {
+      "task": "G",
+      "outer": 3,
+      "n": 13974,
+      "batches": 437
+    },
+    {
+      "task": "G",
+      "outer": 4,
+      "n": 13134,
+      "batches": 411
+    }
+  ],
+  "class_weights": null,
+  "fit_scope": "fixed outer-only recipe; Native direct; fixed C1 LR T/TR/TFull; TR and TFull use T for double-empty evaluation rows",
+  "time": "2026-12-18T22:08:55.541357+08:00",
+  "original_protocol_sha256": "c702f66ecffc5e5156dec88baaa4f7d9297a32e77eb28762ff15275099718a3c"
+}

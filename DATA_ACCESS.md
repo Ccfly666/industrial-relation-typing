@@ -45,4 +45,16 @@ Name vectors, fit-specific projectors, individual prediction files and statistic
 
 ## License
 
-The repository provides project code, aggregate results and split metadata under MIT. Taxonomy RDF/text/reference mappings and model weights are obtained separately under their applicable benchmark, ETIM/ECLASS/GPC/UNSPSC and model-source terms. Check these terms before downloading or redistributing the corresponding assets; the code license covers project-owned materials.
+The MIT License covers project-owned code. Aggregate results and split metadata are distributed for research verification subject to applicable source terms. Taxonomy RDF/text/reference mappings and model weights are obtained separately under their applicable benchmark, ETIM/ECLASS/GPC/UNSPSC and model-source terms. Check these terms before downloading or redistributing the corresponding assets; the code license covers project-owned materials.
+
+## CPC–SITC external correspondence
+
+Obtain CPC Version 2 to SITC Revision 4 from the [UN Statistics Division classification correspondence directory](https://unstats.un.org/unsd/classifications/Econ/CPC.cshtml). The [exact source table](https://unsdsna.azure-api.net/files/static/classification_docs/Econ/tables/CPC/CPCv2_SITC4/CPCv2_SITCr4.txt) used by the audited batch has SHA-256 `1f114ab025c3b708df2858d6dfd4db05f3850710b2b4f3936e476782eafb6514`. The audited CPC English structure file has SHA-256 `e3f719e27f01bcc654c748d6631906d0e33ac185b9dbcb14d4c341bf7ef7d8ba`, and the SITC workbook (sheet SITC4) has SHA-256 `1aec80603098cda2215df35014bcd65ac8b0ae6acf77b815173dce071411279d`. Obtain them from the corresponding UN classification pages under their source terms.
+
+~~~sh
+python reproduction/verify_cpc_source.py PATH_TO_CPCv2_SITCr4.txt
+~~~
+
+Treat codes as strings. Remove the four rows attached to CPC codes 41320 and 38250 from the 3,324 official rows. For the 3,320 retained ordered CPC→SITC pairs with nonempty reference overlap, the source/target partial flags 00, 10, 01 and 11 encode equals, broader source, narrower source and strict overlap, with supports 598, 2,177, 253 and 292. Full-pool endpoint degree cross-checks flag consistency. HS concordances audit scope. Flags, full-pool degrees, HS codes and raw identifiers are audit, lookup or split metadata. Prediction features use authorized names, hierarchy and fold-admissible mapping events. The source checker prints aggregate counts and writes no exported labels.
+
+Aggregate results are available in [the CPC–SITC tables](results/v13.3/V11/cpc_sitc/main_results.csv). Use [the reproduction guide](docs/REPRODUCIBILITY.md) for the scope of the fitting recipe and required inputs.

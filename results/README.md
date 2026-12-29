@@ -1,5 +1,23 @@
 # Results and manuscript locations
 
+## Q-MERT V13.3
+
+| Evidence | Entry |
+|---|---|
+| Four industrial tasks and structural control | [Four-stage results](v13.3/V11/main/AB_S4_MAIN_RESULTS.csv), [seed-level metrics](v13.3/V11/main/AB_S4_SEED_RESULTS.csv), [type proportions](v13.3/V11/main/AB_S4_PAIRED_CONTRASTS.csv) |
+| Q/S and T6, fixed-budget and other aggregation comparisons | [160-epoch summaries](v13.3/expanded160/summary.csv), [intervals](v13.3/expanded160/intervals.csv), [T6](v13.3/expanded160/T6_summary.csv), [S24](v13.3/v92/s24/summary.csv), [other aggregators](v13.3/auxiliary_aggregation_seed_results.csv) |
+| LR, CatBoost and supervised encoders | [Extended model results](v13.3/extended_model_results.csv), [Native/T/TR/TFull](v13.3/V11/main/native_seed.csv), [ModernBERT](v13.3/V11/modernbert/modernbert_results.csv) |
+| Qwen3-8B | [Same-sample metrics](v13.3/V11/qwen/same_sample_metrics.csv), [responses](v13.3/V11/qwen/response_counts.csv), [reweighting](v13.3/V11/qwen/same_sample_bias.csv) |
+| CPC–SITC | [Main table](v13.3/V11/cpc_sitc/main_results.csv), [coverage](v13.3/V11/cpc_sitc/coverage_diagnostics.csv), [paired contrasts](v13.3/V11/cpc_sitc/paired_contrasts.csv) |
+| Classes, cases and coverage | [Per class](v13.3/V11/main/classwise_metrics.csv), [coverage replay](v13.3/V11/main/coverage160_rescored.csv), [authorized case replay](../reproduction/README.md#two-industrial-cases) |
+| Comparison identities | [All 127 comparisons](v13.3/All_127_Comparisons.csv), [source checksums](v13.3/or2_sources.csv) |
+
+The 127 rows comprise the 114 historical rows, four industrial type-proportion contrasts, four external main contrasts and five external mechanism contrasts. The 14 adjustment families are retained individually. Across the four industrial tasks, Full − AB is 7.68–10.37 pp, ABR − AB is 5.32–8.72 pp, ABR − (AB+S4) is 3.14–4.63 pp and Full − ABR is 0.87–2.36 pp. With the same ABR base, QS48 − (Q24+T6) is 0.30–1.26 pp. Check the per-task intervals before interpreting support.
+
+CPC–SITC is evaluation after within-source fitting. Full trails the direct rule. The simultaneous interval for Full against the shared-fallback rule contains zero. Qwen's three prompts miss the direction on all 400 directional pairs in the 800-pair sample. Only ETIM–ECLASS retains a positive H1 − H0 mean difference after population weighting.
+
+Run `python reproduction/verify_qmert.py` to check the public records. The [reproduction entry points](../reproduction/README.md) describe the boundary between aggregate arithmetic and query-level reproduction.
+
 ## V10 results
 
 The files linked here are byte-identical copies of the corresponding Online Resource 2 result tables. The [file index](v10/index.csv) describes their versions and units. Run [the V10 verifier](../reproduction/README.md#public-aggregate-verification) to check the local copy.

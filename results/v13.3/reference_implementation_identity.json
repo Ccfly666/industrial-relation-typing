@@ -1,0 +1,13 @@
+{
+  "repository": "https://github.com/Ccfly666/industrial-relation-typing",
+  "snapshot_commit": "9ff03737d387eea722144867f15f53b6978cb51c",
+  "snapshot_sha256": "5b014c87d8f9f62fb1e0dbe036ebc32e8582b295ba2fd35e5c231a0079055a83",
+  "remote_tracking_commit": "d9603fff488830b0e9309c73b6dbed0ec57b8f0a",
+  "snapshot_remote_publication_verified": false,
+  "snapshot_contains_T6": true,
+  "historical_T6_patch_base": "d9603fff488830b0e9309c73b6dbed0ec57b8f0a",
+  "historical_patch_check": "git apply --check succeeded against an archive of its exact base; not applied to current snapshot",
+  "raw_predictions_verified_present": 480,
+  "raw_predictions_included": false,
+  "validation_scope": "Saved aggregates and source/asset identities; no new fitting or end-to-end training."
+}

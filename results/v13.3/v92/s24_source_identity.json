@@ -1,0 +1,10 @@
+{
+  "base_commit": "9ff03737d387eea722144867f15f53b6978cb51c",
+  "base_file": "scripts/train_classifier.py",
+  "base_file_sha256": "138025082f98ab725b11313da3ab71f21092b116ab2a2ebea5e43a4358af2070",
+  "patched_file_sha256": "91272f0133fa92195c8eba409d2e4c5a8c31a52666845f25d07dea48b6b3b0dc",
+  "patch_sha256": "73441a649c9f0c96ae4b0b2debb1c3c50a83772ed032f469b2ba8fe461893523",
+  "input_layout": "Fit-scaled x: retain ABR 0:83 and S24 107:131; zero Q24 83:107 and remaining 131:146.",
+  "scope": "Minimal portable entry point; actual local training runner and frozen protocol retained separately.",
+  "source_snapshot_repacked": false
+}
